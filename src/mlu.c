@@ -1,6 +1,7 @@
 /*
  * MLU v0.1 - Malayalam programming language compiler, written in C.
  *
+ * Build the compiler once:   clang mlu.c -o mlu      (or gcc)
  *
  * Use it like python:
  *     mlu hello.mlu            compile + run immediately
@@ -10,6 +11,7 @@
  *
  * Language:
  *     എഴുതുക "text"     # print text on the terminal
+ *     print "text"      # same thing, English keyword
  *     # comment
  *
  * The compiler translates .mlu -> C, then calls the system C compiler.
@@ -25,7 +27,7 @@
 #define GETPID getpid
 #endif
 
-#define MLU_VERSION "0.1.0"
+#define MLU_VERSION "0.1.1"
 
 #ifdef _WIN32
 #define CC "gcc"
@@ -34,10 +36,11 @@
 #endif
 
 /* എഴുതുക as UTF-8 bytes */
+static const char KW_PRINT_EN[] = "print";   /* English alias */
 static const char KW_PRINT[] =
     "\xE0\xB4\x8E\xE0\xB4\xB4\xE0\xB5\x81\xE0\xB4\xA4\xE0\xB5\x81\xE0\xB4\x95";
 
-/*  growable string buffer  */
+/* ---------- growable string buffer ---------- */
 typedef struct { char *data; size_t len, cap; } Buf;
 
 static void buf_add(Buf *b, const char *s, size_t n) {
@@ -53,7 +56,7 @@ static void buf_add(Buf *b, const char *s, size_t n) {
 static void buf_str(Buf *b, const char *s) { buf_add(b, s, strlen(s)); }
 static void buf_ch(Buf *b, char c) { buf_add(b, &c, 1); }
 
-/*  read file + normalize Malayalam  */
+/* ---------- read file + normalize Malayalam ---------- */
 static char *read_file(const char *path) {
     FILE *f = fopen(path, "rb");
     if (!f) return NULL;
@@ -100,7 +103,7 @@ static char *normalize(char *src) {
     return out;
 }
 
-/*  code generation helper: C-escape a string  */
+/* ---------- code generation helper: C-escape a string ---------- */
 static void emit_c_string(Buf *b, const char *s) {
     buf_ch(b, '"');
     for (; *s; s++) {
@@ -116,7 +119,7 @@ static void emit_c_string(Buf *b, const char *s) {
     buf_ch(b, '"');
 }
 
-/*  lexer + parser + code generator  */
+/* ---------- lexer + parser + code generator ---------- */
 static int is_space(char c) { return c == ' ' || c == '\t' || c == '\r'; }
 
 /* Returns 0 on success, 1 on error. Appends C statements to `body`. */
@@ -141,7 +144,7 @@ static int compile_source(const char *src, Buf *body) {
         while (*q && !is_space(*q) && *q != '"' && *q != '#') q++;
         char saved = *q;
         *q = '\0';
-        if (strcmp(w, KW_PRINT) != 0) {
+        if (strcmp(w, KW_PRINT) != 0 && strcmp(w, KW_PRINT_EN) != 0) {
             fprintf(stderr, "Error: വരി %d: അറിയാത്ത വാക്ക് '%s'\n", lineno, w);
             free(line);
             return 1;
@@ -151,7 +154,7 @@ static int compile_source(const char *src, Buf *body) {
         /* string argument */
         while (is_space(*q)) q++;
         if (*q != '"') {
-            fprintf(stderr, "Error: വരി %d: എഴുതുക ന് ശേഷം \"text\" വേണം\n", lineno);
+            fprintf(stderr, "Error: വരി %d: എഴുതുക / print ന് ശേഷം \"text\" വേണം\n", lineno);
             free(line);
             return 1;
         }
@@ -192,7 +195,7 @@ static int compile_source(const char *src, Buf *body) {
     return 0;
 }
 
-/*  main  */
+/* ---------- main ---------- */
 static void usage(void) {
     fputs("Usage: mlu file.mlu            (compile and run)\n"
           "       mlu file.mlu --build   (make an executable)\n"

@@ -22,7 +22,7 @@ You need a C compiler (`cc`, `gcc` or `clang`).
 
 **Linux / macOS**
 ```sh
-git clone https://github.com/<your-username>/mlu.git
+git clone https://github.com/adnantdev/mlu.git
 cd mlu
 make
 sudo make install        # or: make install PREFIX=$HOME/.local
