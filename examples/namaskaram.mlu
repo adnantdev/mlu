@@ -1,0 +1,5 @@
+# Many lines, Malayalam text and escapes
+എഴുതുക "നമസ്കാരം!"
+എഴുതുക "MLU ലേക്ക് സ്വാഗതം"
+എഴുതുക "ഒന്ന്\tരണ്ട്\tമൂന്ന്"
+എഴുതുക "He said \"hello\""   # a comment after a statement

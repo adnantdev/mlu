@@ -1,0 +1,7 @@
+mlu
+mlu.exe
+*.o
+*.out
+/hello
+/namaskaram
+.DS_Store
