@@ -1,4 +1,4 @@
-# MLU language reference (v0.1)
+# MLU language reference (v0.2)
 
 ## Files
 - Extension: `.mlu`
@@ -25,21 +25,45 @@ Text between double quotes. Escapes:
 
 ## Statements
 
-### `എഴുതുക` — print
+### `എഴുതുക` / `print` — print
 ```
 എഴുതുക "text"
+print 25
+എഴുതുക പേര്
 ```
-Prints the text followed by a new line.
+Prints a value followed by a new line. `print` is an English alias of `എഴുതുക`; both do exactly the same. Keywords are case-sensitive (`PRINT` is an error).
+
+### `name = value` — variable
+```
+name = "text"
+age = 25
+```
+Creates the variable, or changes it if it exists. A variable keeps its type: after `age = 25` you cannot write `age = "text"`.
+
+## Values and variables
+A **value** is one of:
+- a string: `"text"`
+- a whole number: `25`, `-3`
+- a variable name
+
+A **variable** is created the first time you assign to it. Its type (text or number) is fixed by that first assignment. Names may use Malayalam or English letters, digits and `_`, and cannot start with a digit.
+
+```mlu
+പേര് = "Adnant"   # text
+വയസ്സ് = 25        # number
+വയസ്സ് = 26        # change it
+കോപ്പി = പേര്       # copy another variable
+```
 
 ## Grammar (EBNF)
 
 ```
-program   = { line } ;
-line      = [ statement ] [ comment ] newline ;
-statement = "എഴുതുക" string ;
-string    = '"' { character | escape } '"' ;
-escape    = "\" ( "n" | "t" | '"' | "\" ) ;
-comment   = "#" { any character } ;
+statement = print | assign ;
+print     = ( "എഴുതുക" | "print" ) value ;
+assign    = name "=" value ;
+value     = string | number | name ;
+number    = [ "-" ] digit { digit } ;
+name      = ( letter | "_" ) { letter | digit | "_" } ;
 ```
 
 ## Errors
