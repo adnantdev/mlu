@@ -1,11 +1,12 @@
 CC     ?= cc
 CFLAGS ?= -O2 -Wall -Wextra
 PREFIX ?= /usr/local
+SRC = $(wildcard src/*.c)
 
 all: mlu
 
-mlu: src/mlu.c
-	$(CC) $(CFLAGS) src/mlu.c -o mlu
+mlu: $(SRC) $(wildcard src/*.h)
+	$(CC) $(CFLAGS) $(SRC) -o mlu
 
 test: mlu
 	./tests/run_tests.sh ./mlu

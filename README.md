@@ -1,20 +1,24 @@
 # MLU — a programming language in Malayalam
 
-**MLU** (മലയാളം) is a small, open-source programming language whose keywords are written in Malayalam. The compiler is written in plain C, in a single readable file, so you can use it **and** learn how a language is built.
+**MLU** (മലയാളം) is a small, open-source programming language whose keywords are written in Malayalam. The compiler is written in plain C and split into small files, so you can use it **and** learn how a language is built.
 
 ```mlu
 # hello.mlu
-എഴുതുക "hello world"
+പേര് = "Arun"
+വയസ്സ് = 25
 എഴുതുക "നമസ്കാരം!"
+എഴുതുക പേര്
+print വയസ്സ്
 ```
 
 ```
 $ mlu hello.mlu
-hello world
 നമസ്കാരം!
+Arun
+25
 ```
 
-> Status: **v0.1** — a very small language on purpose. It is a starting point to learn from and grow together. See the [roadmap](#roadmap).
+> Status: **v0.2** — a very small language on purpose. It is a starting point to learn from and grow together. See the [roadmap](#roadmap).
 
 ## Install
 
@@ -28,9 +32,18 @@ make
 sudo make install        # or: make install PREFIX=$HOME/.local
 ```
 
-**Windows**: install [MSYS2/MinGW](https://www.msys2.org/) (for `gcc`), then run `make` in the MSYS2 shell.
+**Windows**: a v0.2.0 release is available on [GitHub](https://github.com/adnantdev/mlu/releases/tag/v0.2.0). To build from source, install [MSYS2](https://www.msys2.org/), open the *UCRT64* shell and run:
+```sh
+pacman -S mingw-w64-ucrt-x86_64-gcc make
+make
+```
+`mlu` compiles your program with `gcc`, so make sure `gcc` is on your PATH.
 
-No `make`? Just run `cc src/mlu.c -o mlu`.
+No `make`? Compile all the files in `src`:
+```sh
+cc src/*.c -o mlu
+```
+On Windows PowerShell, list them instead: `gcc src/main.c src/buffer.c src/source.c src/variables.c src/codegen.c src/compiler.c -o mlu`
 
 ## Usage
 
@@ -42,29 +55,52 @@ mlu hello.mlu --emit-c   # only write hello.c, to see the generated C
 mlu --version
 ```
 
-## The language (v0.1)
+## The language (v0.2)
 
-| Keyword | Meaning | Example |
+| Syntax | Meaning | Example |
 |---|---|---|
-| `എഴുതുക` | print text, then a new line | `എഴുതുക "hello"` |
+| `എഴുതുക` | print a value, then a new line | `എഴുതുക "hello"` |
+| `print` | same as `എഴുതുക` (English alias) | `print "hello"` |
+| `name = value` | create or change a variable | `വയസ്സ് = 25` |
 | `#` | comment until end of line | `# note` |
 
-Strings are in double quotes and support `\n`, `\t`, `\"` and `\\`.
-Files must be UTF-8 and end in `.mlu`.
+- A **value** is a `"text"`, a whole number (`25`, `-3`) or another variable.
+- A variable's type (text or number) is fixed by its first assignment.
+- Variable names can use Malayalam or English letters, digits and `_`.
+- Strings support `\n`, `\t`, `\"` and `\\`.
+- Files must be UTF-8 and end in `.mlu`.
 
 Full details: [docs/LANGUAGE.md](docs/LANGUAGE.md). More programs: [`examples/`](examples).
+
+## Project layout
+
+Looking for a feature? Start here:
+
+| File | What it does |
+|---|---|
+| `src/main.c` | command line options, runs the steps |
+| `src/source.c` | reads the `.mlu` file, fixes Malayalam spelling |
+| `src/compiler.c` | reads each line and checks the syntax (lexer + parser) |
+| `src/variables.c` | the table of variable names and types |
+| `src/codegen.c` | writes the C code |
+| `src/buffer.c` | the growable text buffer |
+| `src/keywords.h` | the keyword words (`എഴുതുക`, `print`) |
+| `tests/` | run-and-compare tests (`make test`) |
+| `examples/` | sample `.mlu` programs |
 
 ## Learn how it works
 
 MLU is a real compiler in miniature: **source → lexer → parser → C code → native program**.
-[docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md) walks through `src/mlu.c` step by step and shows how to add your own keyword.
+[docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md) walks through the code step by step and shows how to add your own keyword.
 
 ## Roadmap
 
-- [ ] v0.2 — variables and numbers, math
-- [ ] v0.3 — `if` / `else`, loops
-- [ ] v0.4 — functions, user input
-- [ ] Later — lists, files, a proper error recovery, an editor syntax-highlighting file
+- [x] v0.1 — print, comments, string escapes
+- [x] v0.2 — variables and numbers
+- [ ] v0.3 — math (`+ - * /`)
+- [ ] v0.4 — `if` / `else`, loops
+- [ ] v0.5 — functions, user input
+- [ ] Later — lists, files, better error recovery, an editor syntax-highlighting file
 
 Ideas and keyword suggestions in Malayalam are very welcome — open an issue!
 

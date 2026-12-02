@@ -1,3 +1,8 @@
 # My first MLU program
+പേര് = "Arun"
+വയസ്സ് = 25
+എഴുതുക "നമസ്കാരം!"
+എഴുതുക പേര്
+print വയസ്സ്
 എഴുതുക "hello world"
 print "Hello World"
