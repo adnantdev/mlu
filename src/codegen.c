@@ -10,6 +10,9 @@ void emit_c_string(Buf *b, const char *s) {
             case '\r': buf_str(b, "\\r"); break;
             case '"':  buf_str(b, "\\\""); break;
             case '\\': buf_str(b, "\\\\"); break;
+            /* "??=" and friends are trigraphs in C: a C99 compiler turns
+             * them into # | \ ... and gcc warns. \? is always a plain ? */
+            case '?':  buf_str(b, "\\?"); break;
             default:   buf_ch(b, *s);
         }
     }
