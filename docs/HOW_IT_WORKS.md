@@ -3,7 +3,7 @@
 MLU is a small **compiler**: it translates a `.mlu` file into C, and the system C compiler turns that into a native program.
 
 ```
-hello.mlu ──► read + normalize ──► lex + parse ──► generate C ──► cc ──► program
+hello.mlu ──► read + normalize ──► lex ──► parse (tree) ──► generate C ──► cc ──► program
 ```
 
 The code is split into small files, one per job (see the *Project layout* table in the README). Each step below names the file to read.
@@ -11,18 +11,39 @@ The code is split into small files, one per job (see the *Project layout* table 
 ## 1. Read and normalize — `src/source.c`
 The file is read as raw bytes (UTF-8). `normalize` rewrites old-style chillu sequences into the single modern character, so the keyword always has one canonical spelling.
 
-## 2. Lex — `src/compiler.c`
-The lexer looks at one line at a time and splits it into pieces:
-- skip spaces and tabs
-- stop at `#` (comment)
-- read a **word** (the keyword or a variable name) up to a space, a quote or `=`
-- read a **value** with `parse_value`: a string (handling `\n`, `\t`, `\"`, `\\`), a number, or a variable name
+## 2. Lex — `src/lexer.c`
+The lexer cuts the source into **tokens**. `next_token` skips spaces, tabs and `#` comments and returns the next one:
 
-## 3. Parse — `src/compiler.c`, `src/variables.c`
-Each line must look like `print VALUE` or `NAME = VALUE`. `compile_source` decides which one it is, and `parse_value` reads the value and tells us whether it is a number or text. The variable table lives in `src/variables.c`: the first assignment declares the variable and fixes its type, and later assignments must match it. Any other shape is a Malayalam error with the line number. Bigger languages build a tree here.
+| Token | Example |
+|---|---|
+| `TOK_PRINT` | `എഴുതുക`, `print` |
+| `TOK_NAME` | `പേര്`, `x1` |
+| `TOK_NUMBER` | `25`, `-3` |
+| `TOK_STRING` | `"hi"` |
+| `TOK_EQUALS` | `=` |
+| `TOK_NEWLINE`, `TOK_END` | end of a line, end of the file |
+| `TOK_OTHER` | any other character |
+
+`വയസ്സ് = 25` becomes `NAME EQUALS NUMBER NEWLINE`. A keyword must stand alone: `print2` is a name. The lexer never prints errors; a bad token (a string with no closing quote) is reported by the parser when it uses it, so errors always appear in source order.
+
+## 3. Parse — `src/parser.c`, `src/ast.h`, `src/variables.c`
+The parser is **recursive descent**: one small function per grammar rule (`parse_statement`, `parse_print`, `parse_assign`, `parse_value`). It reads tokens and builds a **syntax tree** of `Node`s (`src/ast.h`):
+
+```mlu
+വയസ്സ് = 25
+print വയസ്സ്
+```
+```
+NODE_ASSIGN (var 0, first time)
+ └─ NODE_NUMBER 25
+NODE_PRINT
+ └─ NODE_VAR (var 0)
+```
+
+The variable table lives in `src/variables.c`: the first assignment declares the variable and fixes its type, and later assignments must match it. Names are looked up while parsing, so the first error in the file is the one reported, as a Malayalam message with the line number.
 
 ## 4. Generate C — `src/codegen.c`
-For `എഴുതുക "hi"` we emit:
+`gen_program` walks the tree and writes one C statement per node. For `എഴുതുക "hi"` we emit:
 
 ```c
 printf("%s\n", "hi");
@@ -52,9 +73,10 @@ cat examples/hello.c
 
 ## Add your own keyword (example: `ശബ്ദം` prints in capitals)
 1. **Add the keyword bytes** next to `KW_PRINT` in `src/keywords.h` (the UTF-8 bytes of the word; `python3 -c 'print("ശബ്ദം".encode().hex())'` helps).
-2. In `compile_source` (`src/compiler.c`), accept it where the code checks `strcmp(word, KW_PRINT)`, and remember which keyword was used.
-3. Emit different C for it (for example call `toupper` in a loop).
-4. Add a test in `tests/cases/`, a line in `docs/LANGUAGE.md`, and an entry in `CHANGELOG.md`.
+2. In `next_token` (`src/lexer.c`), return a new token kind for it, next to `TOK_PRINT`.
+3. Add a node kind in `src/ast.h`, and in `parse_statement` (`src/parser.c`) build that node when the statement starts with your token.
+4. In `gen_program` (`src/codegen.c`), emit different C for the new node (for example call `toupper` in a loop).
+5. Add a test in `tests/cases/`, a line in `docs/LANGUAGE.md`, and an entry in `CHANGELOG.md`.
 
 ## Where to go next
-Math means `parse_value` has to grow into an *expression* parser (`*` binds tighter than `+`); conditions and loops mean it must parse *blocks*. That is when a real syntax tree (AST) becomes worthwhile. See the roadmap in the README.
+Math means `parse_value` grows into an *expression* parser: `parse_expression` handles `+ -` and calls `parse_term` for `* /`, which calls `parse_value`, so `*` binds tighter than `+` and the tree comes out right. Conditions and loops add a node that holds a list of statements (a *block*). The syntax tree is already there for both. See the roadmap in the README.

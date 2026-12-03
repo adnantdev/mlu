@@ -16,6 +16,37 @@ void emit_c_string(Buf *b, const char *s) {
     buf_ch(b, '"');
 }
 
+/* C for a value: 25LL, "text" or v0 */
+static void gen_value(Buf *b, const Node *n) {
+    char tmp[32];
+    switch (n->kind) {
+        case NODE_NUMBER: snprintf(tmp, sizeof tmp, "%lldLL", n->number); buf_str(b, tmp); break;
+        case NODE_STRING: emit_c_string(b, n->text); break;
+        case NODE_VAR:    snprintf(tmp, sizeof tmp, "v%d", n->var); buf_str(b, tmp); break;
+        default: break;
+    }
+}
+
+/* One C statement per MLU statement: walk the list and write each one. */
+void gen_program(const Node *program, Buf *body) {
+    char head[64];
+    for (const Node *n = program; n; n = n->next) {
+        if (n->kind == NODE_PRINT) {
+            buf_str(body, n->value->is_text ? "    printf(\"%s\\n\", " : "    printf(\"%lld\\n\", ");
+            gen_value(body, n->value);
+            buf_str(body, ");\n");
+        } else if (n->kind == NODE_ASSIGN) {
+            if (n->declare)          /* first time: declare the C variable */
+                snprintf(head, sizeof head, "    %s v%d = ", n->is_text ? "const char *" : "long long", n->var);
+            else
+                snprintf(head, sizeof head, "    v%d = ", n->var);
+            buf_str(body, head);
+            gen_value(body, n->value);
+            buf_str(body, ";\n");
+        }
+    }
+}
+
 int write_c(const char *cpath, const Buf *body) {
     FILE *f = fopen(cpath, "wb");
     if (!f) { fprintf(stderr, "Error: %s എഴുതാനായില്ല\n", cpath); return 1; }

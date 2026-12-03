@@ -16,3 +16,4 @@
 - Numbers outside the 64-bit range are now a Malayalam error with the line number (they used to print a wrong value)
 - Numbers with leading zeros are decimal: `010` prints 10 (it printed 8, and `09` failed to compile)
 - Tests for variables, number limits and variable errors
+- Compiler rewritten as lexer (`src/lexer.c`) → parser (`src/parser.c`) → syntax tree (`src/ast.h`) → code generator, so math, `if` and loops can be added; programs, output and error messages are unchanged
