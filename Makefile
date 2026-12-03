@@ -9,7 +9,7 @@ mlu: $(SRC) $(wildcard src/*.h)
 	$(CC) $(CFLAGS) $(SRC) -o mlu
 
 test: mlu
-	./tests/run_tests.sh ./mlu
+	sh ./tests/run_tests.sh ./mlu
 
 install: mlu
 	mkdir -p $(DESTDIR)$(PREFIX)/bin
