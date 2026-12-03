@@ -11,3 +11,8 @@
 ## 0.2.0
 - Variables: `name = "text"` or `name = 25`; print accepts variables and numbers
 - Source split into modules (main, source, compiler, variables, codegen, buffer, keywords)
+
+## Unreleased
+- Numbers outside the 64-bit range are now a Malayalam error with the line number (they used to print a wrong value)
+- Numbers with leading zeros are decimal: `010` prints 10 (it printed 8, and `09` failed to compile)
+- Tests for variables, number limits and variable errors

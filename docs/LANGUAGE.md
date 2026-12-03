@@ -26,7 +26,7 @@ Text between double quotes. Escapes:
 ## Values and variables
 A **value** is one of:
 - a string: `"text"`
-- a whole number: `25`, `-3`
+- a whole number: `25`, `-3` (from -9223372036854775807 to 9223372036854775807; leading zeros are allowed, `007` is 7)
 - a variable name
 
 A **variable** is created the first time you assign to it. Its type (text or number) is fixed by that first assignment. Names may use Malayalam or English letters, digits and `_`, and cannot start with a digit.
@@ -81,6 +81,7 @@ Errors are printed in Malayalam with the line number, and the program exits with
 | Unknown variable | `വരി 1: അറിയാത്ത വേരിയബിൾ 'y'` |
 | Changing a variable's type | `വരി 2: 'a' ന്റെ തരം (സംഖ്യ / text) മാറ്റാൻ പറ്റില്ല` |
 | More than 256 variables | `വരി N: വളരെയധികം വേരിയബിളുകൾ` |
+| Number too big or too small | `വരി 1: സംഖ്യ വളരെ വലുതാണ് '99999999999999999999'` |
 | Missing closing quote | `വരി 1: string അവസാനിപ്പിച്ചിട്ടില്ല` |
 | Extra characters after the statement | `വരി 1: വരിയുടെ അവസാനം അപ്രതീക്ഷിത അക്ഷരങ്ങൾ` |
 
