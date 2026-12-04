@@ -4,7 +4,7 @@
 #include "buffer.h"
 
 void emit_c_string(Buf *b, const char *s);
-void gen_program(const Node *program, Buf *body);
-int write_c(const char *cpath, const Buf *body);
+int gen_program(const Node *program, Buf *body);   /* returns 1 if math is used */
+int write_c(const char *cpath, const Buf *body, int math);
 
 #endif

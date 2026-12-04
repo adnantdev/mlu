@@ -12,9 +12,15 @@ typedef enum {
     TOK_NEWLINE,   /* end of a line */
     TOK_NAME,      /* a variable name */
     TOK_PRINT,     /* the keyword എഴുതുക or print */
-    TOK_NUMBER,    /* a whole number: 25, -3 */
+    TOK_NUMBER,    /* a whole number: 25 (the - of -3 is TOK_MINUS) */
     TOK_STRING,    /* "text" (see Token.closed) */
     TOK_EQUALS,    /* = */
+    TOK_PLUS,      /* + */
+    TOK_MINUS,     /* - */
+    TOK_STAR,      /* * */
+    TOK_SLASH,     /* / */
+    TOK_LPAREN,    /* ( */
+    TOK_RPAREN,    /* ) */
     TOK_OTHER      /* any other character */
 } TokenKind;
 

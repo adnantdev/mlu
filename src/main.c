@@ -13,6 +13,7 @@
  *     print "text"      # same thing, English keyword
  *     name = "Adnant"   # variables: text or whole numbers
  *     എഴുതുക name
+ *     എഴുതുക 2 + 3 * 4  # math on whole numbers: + - * / ( )
  *     # comment
  *
  * The compiler translates .mlu -> C, then calls the system C compiler.
@@ -49,8 +50,8 @@ static void usage(void) {
 }
 
 /* Writes the C file, then frees the C code: nothing needs it after this. */
-static int write_c_free(const char *cpath, Buf *body) {
-    int err = write_c(cpath, body);
+static int write_c_free(const char *cpath, Buf *body, int math) {
+    int err = write_c(cpath, body, math);
     free(body->data);
     body->data = NULL;
     return err;
@@ -86,7 +87,8 @@ int main(int argc, char **argv) {
 
     Buf body = {0};
     buf_str(&body, "");
-    if (compile_source(src, &body) != 0) { free(src); free(body.data); return 1; }
+    int math = 0;
+    if (compile_source(src, &body, &math) != 0) { free(src); free(body.data); return 1; }
     free(src);
 
     char base[1024];
@@ -103,7 +105,7 @@ int main(int argc, char **argv) {
 
     if (emit_only) {
         snprintf(cpath, sizeof cpath, "%s.c", base);
-        if (write_c_free(cpath, &body)) return 1;
+        if (write_c_free(cpath, &body, math)) return 1;
         printf("Wrote %s\n", cpath);
         return 0;
     }
@@ -112,7 +114,7 @@ int main(int argc, char **argv) {
         snprintf(cpath, sizeof cpath, "%s.c", base);
         if (output) snprintf(exe, sizeof exe, "%s", output);
         else snprintf(exe, sizeof exe, "%s%s", base, exe_ext);
-        if (write_c_free(cpath, &body)) return 1;
+        if (write_c_free(cpath, &body, math)) return 1;
         snprintf(cmd, sizeof cmd, "%s \"%s\" -o \"%s\"", CC, cpath, exe);
         int rc = system(cmd);
         remove(cpath);
@@ -133,7 +135,7 @@ int main(int argc, char **argv) {
     int pid = (int)GETPID();
     snprintf(cpath, sizeof cpath, "%s/mlu_%d.c", tmp, pid);
     snprintf(exe, sizeof exe, "%s/mlu_%d%s", tmp, pid, exe_ext);
-    if (write_c_free(cpath, &body)) return 1;
+    if (write_c_free(cpath, &body, math)) return 1;
     snprintf(cmd, sizeof cmd, "%s \"%s\" -o \"%s\"", CC, cpath, exe);
     int rc = system(cmd);
     remove(cpath);
