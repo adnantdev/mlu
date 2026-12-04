@@ -13,6 +13,8 @@ Node *node_new(NodeKind kind, int line) {
 void node_free(Node *n) {
     while (n) {                 /* a loop, not recursion: programs can be long */
         Node *next = n->next;
+        node_free(n->left);
+        node_free(n->right);
         node_free(n->value);
         free(n->text);
         free(n);

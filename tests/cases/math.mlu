@@ -1,0 +1,32 @@
+# Math on whole numbers: + - * / and brackets
+print 2 + 3
+print 10 - 4
+print 6 * 7
+print 7 / 2            # whole-number division: 3
+print 2 + 3 * 4        # * before +: 14
+print (2 + 3) * 4      # brackets first: 20
+print 8 / 4 / 2        # left to right: 1
+print 10 - 2 - 3       # left to right: 5
+print -7 / 2
+print -(2 + 3)
+print 5 - -3
+വില = 25
+എണ്ണം = 4
+ആകെ = വില * എണ്ണം
+എഴുതുക ആകെ
+x = 10
+x = x - 3
+print x-3              # x minus 3, not x and -3
+print -x
+print 9223372036854775806 + 1
+print -9223372036854775806 - 1
+print 3037000499 * 3037000499
+print 0 * -5
+print 7 / -2           # towards zero: -3
+print -7 / -2
+print +5               # a plus in front is allowed
+print 5 + +3
+print -(-4)
+print 2 * (3 + (4 - 1))
+print -3037000499 * 3037000499
+print -3037000499 * -3037000499
