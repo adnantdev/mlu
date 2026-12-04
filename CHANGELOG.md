@@ -13,8 +13,8 @@
 - Source split into modules (main, source, compiler, variables, codegen, buffer, keywords)
 
 ## Unreleased
-- Math: `+ - * /` on whole numbers, brackets `( )`, and a minus in front of any value (`-x`). `*` and `/` come before `+` and `-`. Works anywhere a value goes: `ആകെ = വില * 4`
-- `/` keeps the whole part (`7 / 2` is 3); dividing by zero and an answer outside the number range stop the program with a Malayalam error and the line number
+- Math: `+ - * /` on whole numbers, brackets `( )` (up to 200 deep), and a minus or plus in front of any value (`-x`, `+5`). `*` and `/` come before `+` and `-`. Works anywhere a value goes: `ആകെ = വില * 4`
+- `/` keeps the whole part, rounding towards zero (`7 / 2` is 3, `-7 / 2` is -3); dividing by zero and an answer outside the number range stop the program with a Malayalam error and the line number
 - Math on text (`"hi" + 5`) is a Malayalam error
 - `x-3` now means x minus 3 (`-` is no longer part of the number token)
 - Error tests can have a `.expected` file to check the exact message

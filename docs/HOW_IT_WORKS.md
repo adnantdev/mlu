@@ -48,7 +48,7 @@ Each math rule calls the one below it:
 ```
 parse_expression   + -     (lowest: joined last)
  └─ parse_term     * /
-     └─ parse_unary   -x
+     └─ parse_unary   -x  +x
          └─ parse_value   25, "text", name, ( expression )
 ```
 
@@ -62,7 +62,7 @@ NODE_BINARY +
      └─ NODE_NUMBER 4
 ```
 
-Brackets work because `parse_value` calls `parse_expression` again for what is inside `( )`. Each level is a loop, so `8 / 4 / 2` is read from the left: `(8 / 4) / 2`. Math on text is rejected here, when the node is built.
+Brackets work because `parse_value` calls `parse_expression` again for what is inside `( )`. Each level is a loop, so `8 / 4 / 2` is read from the left: `(8 / 4) / 2`. Math on text is rejected here, when the node is built. `parse_unary` also counts how deep the brackets go and stops at 200, so a file with thousands of `(` gets an error instead of crashing the compiler.
 
 The variable table lives in `src/variables.c`: the first assignment declares the variable and fixes its type, and later assignments must match it. Names are looked up while parsing, so the first error in the file is the one reported, as a Malayalam message with the line number.
 

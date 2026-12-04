@@ -45,7 +45,8 @@ A **variable** is created the first time you assign to it. Its type (text or num
 ```mlu
 എഴുതുക 2 + 3 * 4      # 14: * and / come before + and -
 എഴുതുക (2 + 3) * 4    # 20: brackets first
-എഴുതുക 7 / 2          # 3: division keeps the whole part (towards zero)
+എഴുതുക 7 / 2          # 3: division keeps the whole part
+എഴുതുക -7 / 2         # -3: rounded towards zero, like C (not -4)
 വില = 25
 ആകെ = വില * 4         # 100
 എഴുതുക -ആകെ           # -100: a minus in front of any value
@@ -54,8 +55,11 @@ A **variable** is created the first time you assign to it. Its type (text or num
 
 - Math works on numbers only: `"hi" + 5` is an error.
 - Spaces are optional: `x-3` is "x minus 3".
+- A `+` in front is allowed and changes nothing: `+5` is 5.
+- Write `*` to multiply: `2 * (3 + 4)`, not `2(3 + 4)`.
+- Brackets can nest up to 200 deep.
 - Dividing by zero stops the program with an error.
-- An answer outside the number range (above 9223372036854775807 or below -9223372036854775807) stops the program with an error; it never prints a wrong number.
+- An answer outside the number range (above 9223372036854775807 or below -9223372036854775807) stops the program with an error; it never prints a wrong number. Each step is checked, so `9223372036854775807 + 1 - 1` is an error at `+ 1`, even though `- 1` would bring it back.
 
 ## Statements
 
@@ -84,7 +88,7 @@ print     = ( "എഴുതുക" | "print" ) expression ;
 assign    = name "=" expression ;
 expression = term { ( "+" | "-" ) term } ;
 term      = unary { ( "*" | "/" ) unary } ;
-unary     = "-" unary | value ;
+unary     = ( "-" | "+" ) unary | value ;
 value     = string | number | name | "(" expression ")" ;
 string    = '"' { character | escape } '"' ;
 escape    = "\" ( "n" | "t" | '"' | "\" ) ;
@@ -106,6 +110,7 @@ Errors are printed in Malayalam with the line number, and the program exits with
 | Number too big or too small | `വരി 1: സംഖ്യ വളരെ വലുതാണ് '99999999999999999999'` |
 | Math on text | `വരി 1: + - * / സംഖ്യകൾക്ക് മാത്രം (text-ൽ പറ്റില്ല)` |
 | Missing `)` | `വരി 1: ')' വേണം` |
+| Brackets nested more than 200 deep | `വരി 1: വളരെയധികം ബ്രാക്കറ്റുകൾ` |
 | Dividing by zero (while running) | `വരി 4: പൂജ്യം കൊണ്ട് ഹരിക്കാൻ പറ്റില്ല` |
 | Answer too big or too small (while running) | `വരി 1: ഉത്തരം വളരെ വലുതാണ്` |
 | Missing closing quote | `വരി 1: string അവസാനിപ്പിച്ചിട്ടില്ല` |

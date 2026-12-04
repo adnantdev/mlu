@@ -22,3 +22,11 @@ print 9223372036854775806 + 1
 print -9223372036854775806 - 1
 print 3037000499 * 3037000499
 print 0 * -5
+print 7 / -2           # towards zero: -3
+print -7 / -2
+print +5               # a plus in front is allowed
+print 5 + +3
+print -(-4)
+print 2 * (3 + (4 - 1))
+print -3037000499 * 3037000499
+print -3037000499 * -3037000499

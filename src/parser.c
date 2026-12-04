@@ -14,7 +14,7 @@
  *   assign     = NAME "=" expression ;
  *   expression = term { ( "+" | "-" ) term } ;
  *   term       = unary { ( "*" | "/" ) unary } ;
- *   unary      = "-" unary | value ;
+ *   unary      = ( "-" | "+" ) unary | value ;
  *   value      = STRING | NUMBER | NAME | "(" expression ")" ;
  *
  * Each rule calls the one below it, so * and / (in term) bind tighter
@@ -23,9 +23,14 @@
  * Names are looked up as soon as they are read, so every error (syntax or
  * not) is reported in source order and parsing stops at the first one. */
 
+/* How deep brackets (and - or + in front) may nest. Each level is a few
+ * C function calls, so thousands of "(" would use up the C stack. */
+#define MAX_DEPTH 200
+
 typedef struct {
     Lexer lx;
     Token tok;   /* the current token */
+    int depth;   /* how many parse_unary calls are open */
 } Parser;
 
 static void advance(Parser *ps) { ps->tok = next_token(&ps->lx); }
@@ -111,13 +116,29 @@ static Node *parse_value(Parser *ps) {
     return n;
 }
 
-/* unary = "-" unary | value
- * -25 becomes the number -25 itself; -x becomes a NODE_NEG. */
+static Node *parse_unary_inner(Parser *ps);
+
+/* unary = ( "-" | "+" ) unary | value
+ * Counts the nesting: brackets come back here through parse_value. */
 static Node *parse_unary(Parser *ps) {
-    if (ps->tok.kind != TOK_MINUS) return parse_value(ps);
+    if (ps->depth >= MAX_DEPTH) {
+        fprintf(stderr, "Error: വരി %d: വളരെയധികം ബ്രാക്കറ്റുകൾ\n", ps->tok.line);
+        return NULL;
+    }
+    ps->depth++;
+    Node *n = parse_unary_inner(ps);
+    ps->depth--;
+    return n;
+}
+
+/* -25 becomes the number -25 itself; -x becomes a NODE_NEG;
+ * +x is just x (it must still be a number). */
+static Node *parse_unary_inner(Parser *ps) {
+    TokenKind sign = ps->tok.kind;
+    if (sign != TOK_MINUS && sign != TOK_PLUS) return parse_value(ps);
     int line = ps->tok.line;
-    advance(ps);                                  /* past "-" */
-    if (ps->tok.kind == TOK_NUMBER) {
+    advance(ps);                                  /* past "-" or "+" */
+    if (sign == TOK_MINUS && ps->tok.kind == TOK_NUMBER) {
         Node *n = number_node(ps->tok, 1);
         if (n) advance(ps);
         return n;
@@ -125,6 +146,7 @@ static Node *parse_unary(Parser *ps) {
     Node *value = parse_unary(ps);
     if (!value) return NULL;
     if (!is_number(value, line)) { node_free(value); return NULL; }
+    if (sign == TOK_PLUS) return value;
     Node *n = node_new(NODE_NEG, line);
     n->value = value;
     return n;
@@ -241,6 +263,7 @@ static Node *parse_statement(Parser *ps) {
 /* program = { statement newline } */
 int parse_program(const char *src, Node **out) {
     Parser ps;
+    ps.depth = 0;
     lexer_init(&ps.lx, src);
     advance(&ps);
 
