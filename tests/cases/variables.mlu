@@ -1,0 +1,14 @@
+# Variables: text, numbers, change, copy
+പേര് = "Arun"
+വയസ്സ് = 25
+എഴുതുക പേര്
+print വയസ്സ്
+വയസ്സ് = 26      # change a number
+എഴുതുക വയസ്സ്
+പേര് = "Adnant"  # change a text
+കോപ്പി = പേര്     # copy another variable
+എഴുതുക കോപ്പി
+താപനില = -3
+print താപനില
+my_var2 = 0
+print my_var2

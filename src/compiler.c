@@ -1,3 +1,5 @@
+#include <errno.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -64,8 +66,20 @@ static int parse_value(char **pp, Buf *expr, int lineno) {
         char *start = q;
         if (*q == '-') q++;
         while (*q >= '0' && *q <= '9') q++;
-        buf_add(expr, start, (size_t)(q - start));
-        buf_str(expr, "LL");
+        /* must fit in a C long long; LLONG_MIN is left out because C has
+         * no literal for it (-9223372036854775808LL is minus a too-big number) */
+        errno = 0;
+        long long n = strtoll(start, NULL, 10);
+        if (errno == ERANGE || n == LLONG_MIN) {
+            fprintf(stderr, "Error: വരി %d: സംഖ്യ വളരെ വലുതാണ് '%.*s'\n",
+                    lineno, (int)(q - start), start);
+            return -1;
+        }
+        /* write the value, not the source text: in C a leading 0 means
+         * octal, so "010" would print 8 and "09" would not compile */
+        char num[32];
+        snprintf(num, sizeof num, "%lldLL", n);
+        buf_str(expr, num);
         *pp = q;
         return 0;
     }

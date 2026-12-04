@@ -1,0 +1,5 @@
+# The biggest and smallest whole numbers MLU accepts (64-bit)
+വലുത് = 9223372036854775807
+ചെറുത് = -9223372036854775807
+print വലുത്
+print ചെറുത്
