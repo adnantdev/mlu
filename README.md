@@ -43,7 +43,7 @@ No `make`? Compile all the files in `src`:
 ```sh
 cc src/*.c -o mlu
 ```
-On Windows PowerShell, list them instead: `gcc src/main.c src/buffer.c src/source.c src/variables.c src/codegen.c src/compiler.c -o mlu`
+On Windows PowerShell, list them instead: `gcc src/main.c src/buffer.c src/source.c src/lexer.c src/parser.c src/ast.c src/variables.c src/codegen.c src/compiler.c -o mlu`
 
 ## Usage
 
@@ -80,9 +80,12 @@ Looking for a feature? Start here:
 |---|---|
 | `src/main.c` | command line options, runs the steps |
 | `src/source.c` | reads the `.mlu` file, fixes Malayalam spelling |
-| `src/compiler.c` | reads each line and checks the syntax (lexer + parser) |
+| `src/lexer.c` | cuts the source into tokens (words, numbers, strings) |
+| `src/parser.c` | checks the grammar and builds the syntax tree |
+| `src/ast.h` | the syntax tree: one node kind per kind of statement or value |
+| `src/compiler.c` | joins the steps: parse, then generate C |
 | `src/variables.c` | the table of variable names and types |
-| `src/codegen.c` | writes the C code |
+| `src/codegen.c` | walks the syntax tree and writes the C code |
 | `src/buffer.c` | the growable text buffer |
 | `src/keywords.h` | the keyword words (`എഴുതുക`, `print`) |
 | `tests/` | run-and-compare tests (`make test`) |
@@ -90,7 +93,7 @@ Looking for a feature? Start here:
 
 ## Learn how it works
 
-MLU is a real compiler in miniature: **source → lexer → parser → C code → native program**.
+MLU is a real compiler in miniature: **source → lexer → parser → syntax tree → C code → native program**.
 [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md) walks through the code step by step and shows how to add your own keyword.
 
 ## Roadmap
