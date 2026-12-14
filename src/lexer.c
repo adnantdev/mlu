@@ -59,7 +59,7 @@ Token next_token(Lexer *lx) {
             q++;
         }
         if (*q == '"') { t.closed = 1; q++; }
-    } else if (is_digit(*p) || (*p == '-' && is_digit(p[1]))) {
+    } else if (is_digit(*p)) {
         t.kind = TOK_NUMBER;
         while (is_digit(*q)) q++;
     } else if (is_name_start((unsigned char)*p)) {
@@ -72,6 +72,18 @@ Token next_token(Lexer *lx) {
             t.kind = TOK_NAME;
     } else if (*p == '=') {
         t.kind = TOK_EQUALS;
+    } else if (*p == '+') {
+        t.kind = TOK_PLUS;
+    } else if (*p == '-') {
+        t.kind = TOK_MINUS;
+    } else if (*p == '*') {
+        t.kind = TOK_STAR;
+    } else if (*p == '/') {
+        t.kind = TOK_SLASH;
+    } else if (*p == '(') {
+        t.kind = TOK_LPAREN;
+    } else if (*p == ')') {
+        t.kind = TOK_RPAREN;
     } else {
         t.kind = TOK_OTHER;
     }

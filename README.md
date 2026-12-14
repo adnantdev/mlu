@@ -62,9 +62,11 @@ mlu --version
 | `എഴുതുക` | print a value, then a new line | `എഴുതുക "hello"` |
 | `print` | same as `എഴുതുക` (English alias) | `print "hello"` |
 | `name = value` | create or change a variable | `വയസ്സ് = 25` |
+| `+ - * /` `( )` | math on whole numbers | `എഴുതുക (2 + 3) * 4` |
 | `#` | comment until end of line | `# note` |
 
-- A **value** is a `"text"`, a whole number (`25`, `-3`) or another variable.
+- A **value** is a `"text"`, a whole number (`25`, `-3`), another variable, or math on numbers (`വില * 4`).
+- `/` keeps the whole part: `7 / 2` is `3`. Dividing by zero, or an answer too big for 64 bits, is an error.
 - A variable's type (text or number) is fixed by its first assignment.
 - Variable names can use Malayalam or English letters, digits and `_`.
 - Strings support `\n`, `\t`, `\"` and `\\`.
@@ -81,11 +83,11 @@ Looking for a feature? Start here:
 | `src/main.c` | command line options, runs the steps |
 | `src/source.c` | reads the `.mlu` file, fixes Malayalam spelling |
 | `src/lexer.c` | cuts the source into tokens (words, numbers, strings) |
-| `src/parser.c` | checks the grammar and builds the syntax tree |
+| `src/parser.c` | checks the grammar and builds the syntax tree (math included) |
 | `src/ast.h` | the syntax tree: one node kind per kind of statement or value |
 | `src/compiler.c` | joins the steps: parse, then generate C |
 | `src/variables.c` | the table of variable names and types |
-| `src/codegen.c` | walks the syntax tree and writes the C code |
+| `src/codegen.c` | walks the syntax tree and writes the C code, with checked math |
 | `src/buffer.c` | the growable text buffer |
 | `src/keywords.h` | the keyword words (`എഴുതുക`, `print`) |
 | `tests/` | run-and-compare tests (`make test`) |

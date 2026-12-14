@@ -13,6 +13,11 @@
 - Source split into modules (main, source, compiler, variables, codegen, buffer, keywords)
 
 ## Unreleased
+- Math: `+ - * /` on whole numbers, brackets `( )` (up to 200 deep), and a minus or plus in front of any value (`-x`, `+5`). `*` and `/` come before `+` and `-`. Works anywhere a value goes: `ആകെ = വില * 4`
+- `/` keeps the whole part, rounding towards zero (`7 / 2` is 3, `-7 / 2` is -3); dividing by zero and an answer outside the number range stop the program with a Malayalam error and the line number
+- Math on text (`"hi" + 5`) is a Malayalam error
+- `x-3` now means x minus 3 (`-` is no longer part of the number token)
+- Error tests can have a `.expected` file to check the exact message
 - Numbers outside the 64-bit range are now a Malayalam error with the line number (they used to print a wrong value)
 - Numbers with leading zeros are decimal: `010` prints 10 (it printed 8, and `09` failed to compile)
 - Tests for variables, number limits and variable errors
